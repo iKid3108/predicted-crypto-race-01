@@ -84,7 +84,7 @@ class PaperAPI:
         out = []
         for p in data.get("predictions", []):
             sym = p["symbol"].upper()
-            if not any(sym.startswith(x) for x in ("BTC", "ETH", "SOL", "XRP", "DOGE", "AVAX", "LINK", "ADA", "DOT", "LTC", "BCH", "UNI", "ATOM")):
+            if not any(sym.startswith(x) for x in ("BTC", "ETH", "SOL", "XRP", "DOGE", "AVAX", "LINK", "ADA", "LTC", "BCH", "UNI", "ATOM")):
                 continue
             w = float(p.get("weight", 0))
             if w == 0:

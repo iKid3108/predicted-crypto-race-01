@@ -14,7 +14,7 @@ OUTPUT_DIR = "/output"
 PREDICTED_JSON = "PREDICTED.json"
 MIN_FILLS = 10
 TAG_MIN_RATIO = 0.80
-CRYPTO_PREFIXES = ("BTC", "ETH", "SOL", "XRP", "DOGE", "AVAX", "LINK", "ADA", "DOT", "LTC", "BCH", "UNI", "ATOM")
+CRYPTO_PREFIXES = ("BTC", "ETH", "SOL", "XRP", "DOGE", "AVAX", "LINK", "ADA", "LTC", "BCH", "UNI", "ATOM")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("aegis4")
