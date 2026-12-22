@@ -77,7 +77,7 @@ def run(paper_api):
             paper_api.flatten_all()
             break
         try:
-            for sig in paper_api.signals():
+            for n, sig in enumerate(paper_api.signals()):
                 if not is_crypto(sig.symbol) or sig.symbol in sent or sig.symbol in skip_forever:
                     continue
                 if time.time() < cap_retry_until.get(sig.symbol, 0):
