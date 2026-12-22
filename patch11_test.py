@@ -46,3 +46,30 @@ assert paper_api.calls and paper_api.calls[0][0] == "LTC", f"LTC harus place: {p
 assert all(c[3].startswith("t-") for c in paper_api.calls), "tag dari sinyal harus dipakai"
 assert "ADA" not in [c[0] for c in paper_api.calls], "ADA harus skip idempotensi"
 print("PATCH11_TEST_OK")
+
+# PATCH12: kasus unknown_symbol dengan body tak terbaca -> bot lanjut, tidak crash
+import urllib.error as _ue
+class _HE(_ue.HTTPError):
+    def __init__(self):
+        super().__init__("https://x", 422, "Unprocessable", {}, None)
+    def read(self):
+        return b'<html>error page</html>'  # body tak berformat JSON
+
+class StubAPI2(StubAPI):
+    def __init__(self):
+        super().__init__()
+        self.done_called = False
+    def place(self, symbol, side, qty, tag):
+        raise _HE()
+    def done(self):
+        self.done_called = True
+        return True
+
+try:
+    main.run(StubAPI2())
+except Exception as e:
+    raise SystemExit("PATCH12 FAIL: run crash saat unknown_symbol: %r" % e)
+api2 = StubAPI2()
+main.run(api2)
+assert api2.done_called, "siklus harus selesai (done terpanggil) walau ada unknown_symbol"
+print("PATCH12_TEST_OK")

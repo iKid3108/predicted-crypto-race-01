@@ -92,6 +92,17 @@ def run(paper_api):
                     sent.add(sig.symbol)  # catat sent HANYA setelah fill sukses
                 except urllib.error.HTTPError as he:
                     body = getattr(he, "body", {}) or {}
+                    # PATCH12: body HTTPError tak selalu terbaca via he.body -> fallback he.read()
+                    if isinstance(body, dict) and not body:
+                        try:
+                            raw = he.read().decode("utf-8", "replace")
+                            m = re.search(r'"error"\s*:\s*"([^"]*)"', raw)
+                            if m:
+                                body = {"error": m.group(1)}
+                            elif raw:
+                                body = {"error": raw[:200]}
+                        except Exception:
+                            pass
                     err = str(body.get("error", ""))
                     # PATCH10: unknown_symbol = venue tak kenal simbol -> skip permanen,
                     # jangan blokir simbol lain di loop yang sama
@@ -128,7 +139,10 @@ def run(paper_api):
                             cap_retry_until[sig.symbol] = time.time() + CAP_RETRY_DELAY
                         continue
                     else:
-                        raise
+                        # PATCH12: HTTPError tak terklasifikasi (termasuk unknown_symbol
+                        # dengan body tak terbaca) -> warning + skip simbol, jangan crash
+                        log.warning("HTTPError %s %s -> skip simbol, loop lanjut", he.code, err[:120])
+                        continue
 
         except Exception as e:
             api_errors += 1
